@@ -1,0 +1,2234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>弦路 · 吉他学习应用设计稿</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@600;700&display=swap');
+
+    :root {
+      --bg: #090b10;
+      --bg-elevated: rgba(14, 17, 24, 0.88);
+      --panel: rgba(18, 22, 30, 0.92);
+      --panel-soft: rgba(23, 28, 38, 0.9);
+      --panel-hover: rgba(28, 34, 46, 0.94);
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f7fb;
+      --text-soft: #c8cfda;
+      --muted: #8e97a8;
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --teal: #14b8a6;
+      --teal-soft: rgba(20, 184, 166, 0.14);
+      --orange: #fb923c;
+      --orange-soft: rgba(251, 146, 60, 0.16);
+      --gold: #fbbf24;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(34, 197, 94, 0.16), transparent 28%),
+        radial-gradient(circle at 85% 0%, rgba(20, 184, 166, 0.14), transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.08), transparent 28%),
+        linear-gradient(180deg, #07090d 0%, #0c1016 38%, #090b10 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(transparent 0, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, transparent 0, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 96px 96px;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    a,
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid rgba(34, 197, 94, 0.7);
+      outline-offset: 3px;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(10, 13, 18, 0.78);
+      backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex: 0 0 auto;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(34, 197, 94, 0.96), rgba(20, 184, 166, 0.9));
+      box-shadow: 0 16px 30px rgba(20, 184, 166, 0.28);
+    }
+
+    .brand-mark::before {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 16px;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(5, 14, 11, 0.72);
+      box-shadow: 0 6px 0 rgba(5, 14, 11, 0.72), 0 12px 0 rgba(5, 14, 11, 0.72);
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 22px;
+      width: 3px;
+      border-radius: 999px;
+      background: rgba(5, 14, 11, 0.65);
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .brand-copy span {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .brand-copy strong {
+      display: block;
+      margin-top: 4px;
+      font-family: "Noto Serif SC", serif;
+      font-size: 24px;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .topbar-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .nav-pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-soft);
+      transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .nav-pill:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .search-box,
+    .summary-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+    }
+
+    .search-box {
+      min-width: 280px;
+    }
+
+    .search-box::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      opacity: 0.8;
+      transform: translateY(-1px);
+      box-sizing: border-box;
+      box-shadow: 8px 8px 0 -6px currentColor;
+    }
+
+    .summary-chip strong {
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr) 320px;
+      gap: 20px;
+      align-items: start;
+      margin-top: 20px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .sticky-panel {
+      position: sticky;
+      top: 104px;
+      max-height: calc(100vh - 124px);
+      overflow: auto;
+      padding: 20px;
+    }
+
+    .sticky-panel::-webkit-scrollbar,
+    .main-column::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    .sticky-panel::-webkit-scrollbar-thumb,
+    .main-column::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+    }
+
+    .sidebar-head {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 18px;
+      height: 1px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.36);
+    }
+
+    .course-intro {
+      padding: 18px;
+      border-radius: 22px;
+      border: 1px solid rgba(34, 197, 94, 0.18);
+      background:
+        radial-gradient(circle at right top, rgba(34, 197, 94, 0.18), transparent 42%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+    }
+
+    .course-intro h2 {
+      margin: 8px 0 12px;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+
+    .course-intro p {
+      margin: 0;
+      color: var(--text-soft);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .course-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .stat-box {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .stat-box span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .course-tree {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .chapter {
+      padding: 14px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.015));
+      transition: border-color 200ms ease, background 200ms ease;
+    }
+
+    .chapter.is-current {
+      border-color: rgba(34, 197, 94, 0.28);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.09), rgba(255, 255, 255, 0.02));
+    }
+
+    .chapter-toggle {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .chapter-main {
+      display: flex;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .chapter-index {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .chapter-copy {
+      min-width: 0;
+    }
+
+    .chapter-copy strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1.35;
+    }
+
+    .chapter-copy span {
+      display: block;
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .chapter-side {
+      display: grid;
+      justify-items: end;
+      gap: 8px;
+    }
+
+    .mini-bar {
+      width: 72px;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mini-bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green), var(--teal));
+    }
+
+    .mini-text {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .caret {
+      width: 14px;
+      height: 14px;
+      margin-top: 8px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(45deg);
+      transition: transform 180ms ease;
+    }
+
+    .chapter:not(.is-open) .caret {
+      transform: rotate(-45deg);
+    }
+
+    .lesson-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chapter:not(.is-open) .lesson-list {
+      display: none;
+    }
+
+    .lesson-button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 18px;
+      text-align: left;
+      border: 1px solid transparent;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .lesson-button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .lesson-button.is-active {
+      border-color: rgba(34, 197, 94, 0.28);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(255, 255, 255, 0.04));
+    }
+
+    .lesson-copy {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .lesson-id {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .lesson-title {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .lesson-kind {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .status-icon {
+      position: relative;
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .status-core {
+      border: 2px solid var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.08);
+    }
+
+    .status-method {
+      background: radial-gradient(circle at center, rgba(240, 243, 251, 0.95) 0 16%, transparent 18%);
+    }
+
+    .status-method::before,
+    .status-method::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 2px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(220, 227, 240, 0.88);
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .status-method::after {
+      transform: translate(-50%, -50%) rotate(135deg);
+    }
+
+    .main-column {
+      display: grid;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+      gap: 20px;
+      padding: 28px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(34, 197, 94, 0.15), transparent 36%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: auto -60px -60px auto;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.2), transparent 72%);
+      filter: blur(8px);
+      animation: drift 7s ease-in-out infinite;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hero-copy h1 {
+      margin: 0;
+      max-width: 11ch;
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(34px, 4vw, 52px);
+      line-height: 1.14;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      max-width: 62ch;
+      font-size: 16px;
+      line-height: 1.85;
+      color: var(--text-soft);
+    }
+
+    .hero-meta,
+    .song-meta,
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-pill,
+    .song-meta span,
+    .card-tags span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-soft);
+      font-size: 13px;
+    }
+
+    .meta-pill.is-accent {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.24);
+      color: #cbf7da;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 16px;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .primary-btn {
+      color: #07110a;
+      font-weight: 700;
+      background: linear-gradient(135deg, #22c55e, #2dd4bf);
+      box-shadow: 0 14px 30px rgba(20, 184, 166, 0.28);
+    }
+
+    .secondary-btn {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .primary-btn:hover,
+    .secondary-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+    }
+
+    .hero-visual {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 14px;
+    }
+
+    .practice-board {
+      padding: 18px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background:
+        radial-gradient(circle at left top, rgba(34, 197, 94, 0.18), transparent 42%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.02));
+    }
+
+    .board-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .board-head strong {
+      display: block;
+      font-size: 20px;
+    }
+
+    .board-head span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .board-bpm {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(251, 146, 60, 0.14);
+      border: 1px solid rgba(251, 146, 60, 0.22);
+      color: #ffd6b2;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .routine-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .routine-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 116px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .routine-card::before {
+      content: "";
+      position: absolute;
+      right: -20px;
+      bottom: -28px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.14), transparent 70%);
+    }
+
+    .routine-time {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      color: #ccf8db;
+      background: rgba(34, 197, 94, 0.12);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .routine-card strong {
+      display: block;
+      margin-top: 10px;
+      font-size: 16px;
+    }
+
+    .routine-card p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .string-bed {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px 0 2px;
+    }
+
+    .string-bed span {
+      height: 1px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+    }
+
+    .board-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .board-foot strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .board-foot span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .board-foot .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.14);
+      border: 1px solid rgba(20, 184, 166, 0.22);
+      color: #c7fff8;
+      font-size: 13px;
+    }
+
+    .detail-grid,
+    .bottom-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .detail-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bottom-grid {
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+    }
+
+    .content-card {
+      padding: 24px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card-head h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .card-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .goals {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .goal-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+    }
+
+    .goal-index {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 auto;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.12);
+      color: #d9ffe7;
+      font-weight: 700;
+    }
+
+    .goal-item p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .milestone {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(251, 146, 60, 0.22);
+      background: linear-gradient(135deg, rgba(251, 146, 60, 0.18), rgba(251, 191, 36, 0.08));
+    }
+
+    .milestone span {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffd7b3;
+    }
+
+    .milestone strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 20px;
+      line-height: 1.55;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .module-card {
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+      text-align: left;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015));
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .module-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+    }
+
+    .module-card.is-active {
+      border-color: rgba(34, 197, 94, 0.28);
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.08);
+    }
+
+    .module-card::before {
+      content: "";
+      position: absolute;
+      right: -32px;
+      bottom: -48px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--card-glow, rgba(34, 197, 94, 0.18)), transparent 70%);
+      pointer-events: none;
+    }
+
+    .module-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .module-top strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    .module-top span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .module-card p {
+      margin: 12px 0 0;
+      color: var(--text-soft);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .module-line {
+      margin-top: 14px;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .module-line span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--card-accent, #22c55e), rgba(255, 255, 255, 0.88));
+    }
+
+    .song-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .song-card {
+      padding: 16px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+    }
+
+    .song-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .song-card strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.4;
+    }
+
+    .song-card p {
+      margin: 8px 0 0;
+      color: var(--text-soft);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .song-card button {
+      margin-top: 14px;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .song-card button:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+    }
+
+    .sidebar-column,
+    .side-column {
+      min-width: 0;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 20px;
+    }
+
+    .side-card {
+      padding: 20px;
+    }
+
+    .profile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(34, 197, 94, 0.92), rgba(20, 184, 166, 0.92));
+      color: #06130a;
+      font-family: "Noto Serif SC", serif;
+      font-size: 20px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .profile-copy strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .profile-copy span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .ring-area {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .ring {
+      position: relative;
+      width: 94px;
+      height: 94px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: conic-gradient(var(--green) calc(var(--progress) * 1%), rgba(255, 255, 255, 0.08) 0);
+    }
+
+    .ring::before {
+      content: "";
+      position: absolute;
+      inset: 13px;
+      border-radius: 50%;
+      background: rgba(18, 22, 30, 0.96);
+      border: 1px solid var(--line);
+    }
+
+    .ring strong {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      z-index: 1;
+    }
+
+    .ring-copy {
+      display: grid;
+      gap: 8px;
+    }
+
+    .ring-copy p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .side-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .today-list {
+      display: grid;
+      gap: 12px;
+      margin: 16px 0 0;
+    }
+
+    .today-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+    }
+
+    .today-step {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: rgba(20, 184, 166, 0.14);
+      color: #c8fff6;
+      font-size: 13px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .today-item strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .today-item span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .chord-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .chord-pill {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-soft);
+      font-size: 14px;
+    }
+
+    .chord-pill.is-highlight {
+      border-color: rgba(34, 197, 94, 0.24);
+      background: rgba(34, 197, 94, 0.1);
+      color: #dafbe6;
+    }
+
+    .tempo-panel {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+    }
+
+    .tempo-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tempo-top strong {
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .tempo-top span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .tempo-track {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .tempo-track span {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tempo-track span.is-accent {
+      background: linear-gradient(90deg, #fb923c, #fbbf24);
+    }
+
+    .coach-note {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(20, 184, 166, 0.18);
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(59, 130, 246, 0.08));
+    }
+
+    .coach-note p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 14px;
+      line-height: 1.85;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      padding: 16px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .mobile-tabs {
+      display: none;
+    }
+
+    @keyframes float {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    @keyframes drift {
+      0%,
+      100% {
+        transform: translate(0, 0);
+      }
+      50% {
+        transform: translate(-10px, 8px);
+      }
+    }
+
+    @media (max-width: 1280px) {
+      .layout {
+        grid-template-columns: 320px minmax(0, 1fr);
+      }
+
+      .side-column {
+        grid-column: 1 / -1;
+      }
+
+      .side-column .sticky-panel {
+        position: static;
+        max-height: none;
+        overflow: visible;
+      }
+
+      .side-stack {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .topbar {
+        flex-wrap: wrap;
+      }
+
+      .topbar-nav {
+        order: 3;
+        width: 100%;
+      }
+
+      .topbar-actions {
+        flex: 1 1 100%;
+      }
+
+      .search-box {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .layout,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar-column .sticky-panel,
+      .side-column .sticky-panel {
+        position: static;
+        max-height: none;
+        overflow: visible;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .module-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        padding: 16px 16px 104px;
+      }
+
+      .topbar {
+        top: 10px;
+        padding: 16px;
+      }
+
+      .brand-copy strong {
+        white-space: normal;
+      }
+
+      .course-stats,
+      .side-stack,
+      .routine-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero,
+      .content-card {
+        padding: 22px;
+      }
+
+      .hero-copy h1 {
+        max-width: none;
+        font-size: 34px;
+      }
+
+      .lesson-kind,
+      .summary-chip {
+        display: none;
+      }
+
+      .ring-area {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .mobile-tabs {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        z-index: 30;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(9, 11, 16, 0.9);
+        backdrop-filter: blur(18px);
+        box-shadow: var(--shadow);
+      }
+
+      .mobile-tabs button {
+        min-height: 44px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-soft);
+      }
+
+      .mobile-tabs button.is-active {
+        color: var(--text);
+        background: rgba(34, 197, 94, 0.14);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <span>Guitar Learning App</span>
+          <strong>弦路 · Guitar Journey</strong>
+        </div>
+      </div>
+      <nav class="topbar-nav" aria-label="主导航">
+        <button class="nav-pill" type="button">课程地图</button>
+        <button class="nav-pill" type="button">今日练习</button>
+        <button class="nav-pill" type="button">歌曲实战</button>
+        <button class="nav-pill" type="button">成长档案</button>
+      </nav>
+      <div class="topbar-actions">
+        <div class="search-box">搜索课程 / 和弦 / 歌曲</div>
+        <div class="summary-chip">
+          <span>周目标</span>
+          <strong>72%</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar-column">
+        <div class="panel sticky-panel">
+          <div class="sidebar-head">
+            <div class="course-intro">
+              <div class="eyebrow">课程简介</div>
+              <h2>6 周把零基础带到能独立完成弹唱</h2>
+              <p>根据你给的课程结构，设计成一套“课程树 + 练习面板 + 歌曲实战”的学习应用。左侧是完整课程地图，中间是当前课程内容，右侧是练习与进度。</p>
+              <div class="course-stats">
+                <div class="stat-box">
+                  <strong>20</strong>
+                  <span>核心课程</span>
+                </div>
+                <div class="stat-box">
+                  <strong>6</strong>
+                  <span>周训练</span>
+                </div>
+                <div class="stat-box">
+                  <strong>4</strong>
+                  <span>实战歌曲</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="legend" aria-label="图例">
+              <span class="legend-item"><span class="status-icon status-core" aria-hidden="true"></span>核心课</span>
+              <span class="legend-item"><span class="status-icon status-method" aria-hidden="true"></span>实战 / 方法课</span>
+            </div>
+          </div>
+
+          <div class="course-tree" id="courseTree" aria-label="课程章节列表"></div>
+        </div>
+      </aside>
+
+      <main class="main-column">
+        <section class="panel hero" id="heroPanel"></section>
+
+        <div class="detail-grid">
+          <section class="panel content-card">
+            <div class="card-head">
+              <div>
+                <h2>本节目标</h2>
+                <p>把这一课拆成清晰、能完成的结果，而不是泛泛地“多练”。</p>
+              </div>
+              <div class="card-tags" id="goalTags"></div>
+            </div>
+            <ul class="goals" id="goalList"></ul>
+            <div class="milestone" id="milestoneCard"></div>
+          </section>
+
+          <section class="panel content-card">
+            <div class="card-head">
+              <div>
+                <h2>练习路径</h2>
+                <p>把技巧拆成短回路，保持正确动作先于速度提升。</p>
+              </div>
+              <div class="card-tags">
+                <span>先慢后快</span>
+                <span>可复盘</span>
+              </div>
+            </div>
+            <div class="routine-grid" id="practiceSteps"></div>
+          </section>
+        </div>
+
+        <div class="bottom-grid">
+          <section class="panel content-card">
+            <div class="card-head">
+              <div>
+                <h2>五阶段成长路径</h2>
+                <p>这不是单节课页面，而是一整套学习应用的信息架构。点击下面的阶段卡片，也可以跳到对应章节。</p>
+              </div>
+              <div class="card-tags">
+                <span>课程总览</span>
+                <span>章节联动</span>
+              </div>
+            </div>
+            <div class="module-grid" id="moduleGrid"></div>
+          </section>
+
+          <section class="panel content-card">
+            <div class="card-head">
+              <div>
+                <h2>歌曲实战曲库</h2>
+                <p>第 4 章对应的歌单设计成独立面板，帮助用户把和弦、节奏和完整歌曲串起来。</p>
+              </div>
+            </div>
+            <div class="song-list" id="songList"></div>
+          </section>
+        </div>
+
+        <div class="footer-note">设计稿形态：单页深色学习工作台。桌面端三栏布局，移动端自动堆叠并保留底部快捷导航。</div>
+      </main>
+
+      <aside class="side-column">
+        <div class="panel sticky-panel">
+          <div class="side-stack">
+            <section class="panel side-card">
+              <div class="profile-head">
+                <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                  <div class="avatar">弦</div>
+                  <div class="profile-copy">
+                    <strong>本周学习档案</strong>
+                    <span>连续学习 17 天 · 当前阶段第 5 章</span>
+                  </div>
+                </div>
+              </div>
+              <div class="ring-area">
+                <div class="ring" style="--progress:72;">
+                  <strong>72%</strong>
+                </div>
+                <div class="ring-copy">
+                  <p>整体课程已经走到后半段，设计上强调“从学习课程”过渡到“建立自己的练习系统”。</p>
+                </div>
+              </div>
+              <div class="side-stat-row"><span>已完成课程</span><strong>14 / 20</strong></div>
+              <div class="side-stat-row"><span>累计练习时长</span><strong>8.6 小时</strong></div>
+            </section>
+
+            <section class="panel side-card">
+              <div class="card-head" style="margin-bottom:0;">
+                <div>
+                  <h2 style="font-size:22px;">今日练习清单</h2>
+                  <p>右侧面板随当前课更新，保持“学什么”和“练什么”一致。</p>
+                </div>
+              </div>
+              <div class="today-list" id="todayList"></div>
+            </section>
+
+            <section class="panel side-card">
+              <div class="card-head" style="margin-bottom:0;">
+                <div>
+                  <h2 style="font-size:22px;">和弦仓库</h2>
+                  <p>把核心和弦抽成随时可复习的视觉卡片。</p>
+                </div>
+              </div>
+              <div class="chord-grid">
+                <span class="chord-pill is-highlight">C</span>
+                <span class="chord-pill is-highlight">G</span>
+                <span class="chord-pill">D</span>
+                <span class="chord-pill is-highlight">Em</span>
+                <span class="chord-pill">Am</span>
+                <span class="chord-pill">Dm</span>
+                <span class="chord-pill">F</span>
+                <span class="chord-pill">Capo</span>
+              </div>
+              <div class="tempo-panel" id="tempoPanel"></div>
+            </section>
+
+            <section class="panel side-card">
+              <div class="card-head" style="margin-bottom:0;">
+                <div>
+                  <h2 style="font-size:22px;">教师批注</h2>
+                  <p>让课程看起来像有人在带，而不是只有目录。</p>
+                </div>
+              </div>
+              <div class="coach-note" id="coachNote"></div>
+            </section>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <nav class="mobile-tabs" aria-label="移动端快捷导航">
+    <button class="is-active" type="button">课程</button>
+    <button type="button">练习</button>
+    <button type="button">歌单</button>
+    <button type="button">我的</button>
+  </nav>
+
+  <script>
+    const modules = [
+      {
+        id: "1",
+        title: "吉他初识与基础入门",
+        description: "结构认知、持琴姿势、乐理和看谱",
+        progress: 92,
+        accent: "#22c55e",
+        glow: "rgba(34, 197, 94, 0.18)",
+        lessons: [
+          { id: "1.1", title: "认识你的吉他：结构与弦名", kind: "core" },
+          { id: "1.2", title: "正确的持琴姿势与左右手分工", kind: "method" },
+          { id: "1.3", title: "乐理速成：音名、唱名与拍子", kind: "core" },
+          { id: "1.4", title: "看懂吉他谱：和弦图与六线谱", kind: "core" }
+        ],
+        highlights: ["结构认知", "持琴姿态", "读谱入门"]
+      },
+      {
+        id: "2",
+        title: "核心和弦掌握与流畅转换",
+        description: "开放和弦、和弦进行与切换技巧",
+        progress: 78,
+        accent: "#2dd4bf",
+        glow: "rgba(45, 212, 191, 0.18)",
+        lessons: [
+          { id: "2.1", title: "基础开放和弦：C, G, D, Em", kind: "core" },
+          { id: "2.2", title: "进阶开放和弦：Am, Dm, F", kind: "method" },
+          { id: "2.3", title: "经典和弦进行：C-G-Am-F (1-5-6-4)", kind: "method" },
+          { id: "2.4", title: "和弦转换技巧：预按与慢速练习", kind: "method" }
+        ],
+        highlights: ["开放和弦", "转换流畅", "常见进行"]
+      },
+      {
+        id: "3",
+        title: "节奏感培养与扫弦技巧",
+        description: "拨奏、基础扫弦、节拍器与常用节奏",
+        progress: 64,
+        accent: "#38bdf8",
+        glow: "rgba(56, 189, 248, 0.16)",
+        lessons: [
+          { id: "3.1", title: "单弦拨奏：手指与拨片应用", kind: "core" },
+          { id: "3.2", title: "基础扫弦模式：下扫与上下扫", kind: "core" },
+          { id: "3.3", title: "节奏训练：跟着节拍器学打拍子", kind: "core" },
+          { id: "3.4", title: "常用扫弦模式：流行歌万能节奏", kind: "method" }
+        ],
+        highlights: ["右手控制", "节拍稳定", "扫弦模式"]
+      },
+      {
+        id: "4",
+        title: "歌曲实战：从儿歌到流行金曲",
+        description: "第一首歌、入门曲目与流行歌谱使用",
+        progress: 42,
+        accent: "#fb923c",
+        glow: "rgba(251, 146, 60, 0.18)",
+        lessons: [
+          { id: "4.1", title: "你的第一首歌：《小星星》", kind: "method" },
+          { id: "4.2", title: "流行入门歌曲：《兰花草》、《童年》", kind: "method" },
+          { id: "4.3", title: "流行金曲实战：C-G-Am-F类歌曲", kind: "method" },
+          { id: "4.4", title: "如何获取和使用流行歌曲吉他谱", kind: "method" }
+        ],
+        highlights: ["歌曲完整性", "弹唱衔接", "歌谱迁移"]
+      },
+      {
+        id: "5",
+        title: "进阶提升与持续学习",
+        description: "练习计划、Capo、资源与原创初探",
+        progress: 18,
+        accent: "#a78bfa",
+        glow: "rgba(167, 139, 250, 0.18)",
+        lessons: [
+          { id: "5.1", title: "制定高效练习计划与克服瓶颈", kind: "method" },
+          { id: "5.2", title: "认识移调夹（Capo）与轻松变调", kind: "method" },
+          { id: "5.3", title: "推荐学习资源与社群交流", kind: "method" },
+          { id: "5.4", title: "培养乐感与走向原创（初探）", kind: "method" }
+        ],
+        highlights: ["计划复盘", "工具拓展", "持续成长"]
+      }
+    ];
+
+    const lessonOverrides = {
+      "1.1": {
+        duration: "12 分钟",
+        level: "Lv.0 认知",
+        tag: "结构地图",
+        bpm: "自由练习",
+        summary: "把吉他的琴头、指板、品丝、音孔和 6 根空弦都变成有名字的坐标。设计上会配结构示意图、弦名卡片和点击高亮，让新手一开始就建立清楚的空间感。",
+        goals: [
+          "能在 20 秒内指出吉他的关键部位，并说出它们的作用。",
+          "记住 6 根空弦的名称和顺序，为调音与看谱打基础。",
+          "建立练习前检查琴体和调音状态的习惯。"
+        ],
+        steps: [
+          { time: "03 min", title: "结构定位", detail: "看图识别琴头、指板、面板、琴桥和音孔。" },
+          { time: "03 min", title: "弦名记忆", detail: "把 1 到 6 弦和音名做成卡片式记忆。" },
+          { time: "03 min", title: "手上确认", detail: "实际指向每个部位，建立身体与名称的对应。" },
+          { time: "03 min", title: "口述复盘", detail: "不看提示完整说出关键部位与 6 根弦。" }
+        ],
+        milestone: "用户能在没有提示的情况下完整说出 6 根弦名，并快速定位吉他主要结构。",
+        challenge: "结构与弦名同步记忆",
+        coach: "别急着弹，先把吉他认识成一张地图。坐标清楚了，后面的和弦、节奏和歌曲都会更快上手。"
+      },
+      "2.4": {
+        duration: "20 分钟",
+        level: "Lv.2 核心",
+        tag: "和弦切换",
+        bpm: "70 BPM",
+        summary: "这一课把“会按”和“会切换”分开处理，重点是预按、减少抬指高度，以及在慢速节拍里把错误动作压缩掉。页面会强调节拍器、切换回路和手指路径可视化。",
+        goals: [
+          "理解预按的概念，让下一组手型在当前拍就提前准备。",
+          "把 C、G、Am、F 等常见和弦切换稳定到 70 BPM。",
+          "通过慢速循环找到最容易卡住的手指路径。"
+        ],
+        steps: [
+          { time: "05 min", title: "手型预热", detail: "单独按出两组目标和弦，确认手指落点是否准确。" },
+          { time: "05 min", title: "预按练习", detail: "在当前和弦收尾时提前准备下一和弦的锚点手指。" },
+          { time: "05 min", title: "慢速循环", detail: "跟 60 到 70 BPM 节拍器做 4 拍一换的切换。" },
+          { time: "05 min", title: "错误复盘", detail: "记录哪根手指总是慢半拍，做局部拆解。" }
+        ],
+        milestone: "在 70 BPM 下完成两轮 C-G-Am-F 的稳定切换，卡顿不超过 1 次。",
+        challenge: "预按与慢速节拍同步",
+        coach: "和弦转换不是靠猛练快起来，而是靠提前准备和缩小动作幅度。手抬得越高，越难流畅。"
+      },
+      "3.2": {
+        duration: "16 分钟",
+        level: "Lv.2 节奏",
+        tag: "扫弦入门",
+        bpm: "72 BPM",
+        summary: "从最基础的下扫开始，再过渡到上下扫组合。设计稿里会用节奏条和方向提示代替抽象描述，让用户能把右手动作和拍点对齐。",
+        goals: [
+          "区分下扫与上下扫的动作路径和出力方式。",
+          "用节拍器把 4/4 的扫弦节奏弹得更稳定。",
+          "形成可以套进流行歌的基础扫弦手感。"
+        ],
+        steps: [
+          { time: "04 min", title: "空弦扫弦", detail: "先不按和弦，只让右手和拍点对齐。" },
+          { time: "04 min", title: "方向确认", detail: "练习下扫、上扫、停顿的节奏分布。" },
+          { time: "04 min", title: "配和弦循环", detail: "把 Em、C、G、D 套进简单 4 拍循环。" },
+          { time: "04 min", title: "录音复听", detail: "检查是否有抢拍或扫弦过重的问题。" }
+        ],
+        milestone: "完成 2 轮 4/4 的基础扫弦循环，节拍稳定不拖拍。",
+        challenge: "扫弦方向与拍点一致",
+        coach: "右手像钟摆一样持续摆动，不要只在需要扫弦时才突然发力。"
+      },
+      "4.3": {
+        duration: "22 分钟",
+        level: "Lv.3 实战",
+        tag: "流行歌模板",
+        bpm: "76 BPM",
+        summary: "这一课把 C-G-Am-F 这条流行歌万能进行真正用起来。界面会把和弦循环、扫弦模式和歌曲段落放在同一屏，让用户第一次感受到“自己真的在弹一首歌”。",
+        goals: [
+          "理解 1-5-6-4 进行为什么能支撑大量流行歌曲。",
+          "把和弦循环和基础扫弦模式拼成完整段落。",
+          "从单纯练技巧过渡到连续演奏一首歌。"
+        ],
+        steps: [
+          { time: "05 min", title: "和弦进程", detail: "先单独跑熟 C-G-Am-F 的手型和顺序。" },
+          { time: "05 min", title: "节奏植入", detail: "加入下-下上-上-下上的常用扫弦型。" },
+          { time: "06 min", title: "段落拼接", detail: "模拟主歌和副歌的 8 小节结构。" },
+          { time: "06 min", title: "歌曲连弹", detail: "挑一首熟悉的流行歌做完整尝试。" }
+        ],
+        milestone: "完成一段 8 小节的完整流行歌弹唱伴奏，不中断。",
+        challenge: "和弦进行与歌曲结构衔接",
+        coach: "先保证一首歌可以顺下来，再慢慢修好听。连续性比每一下都完美更重要。"
+      },
+      "5.1": {
+        duration: "18 分钟",
+        level: "Lv.4 进阶",
+        tag: "练习系统",
+        bpm: "70 BPM",
+        summary: "这一课不再只是教一个动作，而是帮用户建立“高效练习闭环”。设计上把练习分成热身、难点拆解、慢速循环和复盘，让瓶颈有位置可放、也有方法可解。",
+        goals: [
+          "把每天的练习拆成固定节奏，避免想到哪练到哪。",
+          "识别自己当前最卡的点，例如 F 和弦、节拍不稳或切换迟缓。",
+          "形成 25 分钟高效练习闭环，并能记录一次复盘。"
+        ],
+        steps: [
+          { time: "05 min", title: "热身校准", detail: "空弦、手指伸展与持琴姿态快速检查，让身体先进入状态。" },
+          { time: "08 min", title: "难点拆解", detail: "只练一个最卡动作，例如 F 到 C 的横按释放与重按。" },
+          { time: "07 min", title: "慢速循环", detail: "跟 70 BPM 节拍器做短回路练习，优先保持动作正确。" },
+          { time: "05 min", title: "录音复盘", detail: "记录一次短视频或音频，写下今天最稳和最卡的地方。" }
+        ],
+        milestone: "用户知道自己为什么卡住，并能用一套固定练习回路连续推进 7 天。",
+        challenge: "瓶颈识别与 25 分钟闭环",
+        coach: "把“今天练很久”改成“今天解决一个问题”。真正让人进步的不是时长，而是每次练习有没有明确目标。"
+      }
+    };
+
+    const moduleDefaults = {
+      "1": {
+        duration: "14 分钟",
+        level: "Lv.1 入门",
+        tag: "认知与姿态",
+        bpm: "自由练习",
+        coach: "先建立参照系，再追求速度。知道自己在按什么、看什么、怎么坐，后面才不容易返工。"
+      },
+      "2": {
+        duration: "20 分钟",
+        level: "Lv.2 核心",
+        tag: "和弦与转换",
+        bpm: "68 BPM",
+        coach: "动作尽量小，落点尽量准，速度自然会跟上。不要用蛮力换效率。"
+      },
+      "3": {
+        duration: "18 分钟",
+        level: "Lv.2 节奏",
+        tag: "右手控制",
+        bpm: "72 BPM",
+        coach: "节奏比炫技更先决定你像不像在弹一首歌。右手稳定，歌曲就有骨架。"
+      },
+      "4": {
+        duration: "22 分钟",
+        level: "Lv.3 实战",
+        tag: "歌曲应用",
+        bpm: "76 BPM",
+        coach: "先让歌曲连续，再把细节慢慢修漂亮。完整性是从练习到演奏的关键台阶。"
+      },
+      "5": {
+        duration: "16 分钟",
+        level: "Lv.4 进阶",
+        tag: "持续成长",
+        bpm: "70 BPM",
+        coach: "用计划抗焦虑，用复盘代替重复。进阶阶段更重要的是系统，而不是信息堆积。"
+      }
+    };
+
+    const songs = [
+      {
+        title: "《小星星》",
+        lessonId: "4.1",
+        mood: "你的第一首完整旋律",
+        progression: "单音旋律 / 基础节拍",
+        description: "把最熟悉的旋律弹完整，第一次获得“我真的会弹一首歌了”的反馈。"
+      },
+      {
+        title: "《兰花草》",
+        lessonId: "4.2",
+        mood: "民谣入门弹唱",
+        progression: "C - G - Am - F",
+        description: "用慢速和弦走向进入歌曲伴奏，练习段落连接与基本扫弦。"
+      },
+      {
+        title: "《童年》",
+        lessonId: "4.2",
+        mood: "经典流行歌练手",
+        progression: "G - D - Em - C",
+        description: "把常见和弦切换放进熟悉旋律，让节奏和歌曲记忆互相辅助。"
+      },
+      {
+        title: "流行金曲模板",
+        lessonId: "4.3",
+        mood: "万能和弦进行实战",
+        progression: "C - G - Am - F",
+        description: "用一套高复用的进行去匹配多首流行歌曲，建立迁移能力。"
+      }
+    ];
+
+    let selectedLessonId = "5.1";
+    const openChapters = new Set(modules.map((module) => module.id));
+
+    function findLesson(lessonId) {
+      for (const module of modules) {
+        const lesson = module.lessons.find((item) => item.id === lessonId);
+        if (lesson) {
+          return { module, lesson };
+        }
+      }
+      return null;
+    }
+
+    function buildLessonDetail(lessonId) {
+      const result = findLesson(lessonId);
+      if (!result) {
+        return null;
+      }
+
+      const { module, lesson } = result;
+      const override = lessonOverrides[lessonId] || {};
+      const defaults = moduleDefaults[module.id];
+
+      return {
+        id: lesson.id,
+        title: lesson.title,
+        moduleId: module.id,
+        moduleTitle: module.title,
+        moduleDescription: module.description,
+        duration: override.duration || defaults.duration,
+        level: override.level || defaults.level,
+        tag: override.tag || defaults.tag,
+        bpm: override.bpm || defaults.bpm,
+        summary: override.summary || `围绕“${lesson.title}”把 ${module.description} 变成真正可执行的练习动作，让用户在一节课里完成一个清晰的小目标。`,
+        goals: override.goals || [
+          `明确这节课的核心难点，把 ${module.highlights[0]} 变成可以练的动作。`,
+          `用 ${defaults.bpm} 的节奏或自由练习方式完成一轮稳定练习。`,
+          `写下 1 个卡点和 1 个下一次要改进的方向，形成复盘意识。`
+        ],
+        steps: override.steps || [
+          { time: "04 min", title: "观察示范", detail: "先看清楚目标动作或概念，再开始模仿。" },
+          { time: "04 min", title: "拆解练习", detail: "把本节最难的地方拆成更小的单元，逐段处理。" },
+          { time: "04 min", title: "节奏结合", detail: "加入简单拍点或和弦循环，让动作进入真实语境。" },
+          { time: "04 min", title: "回看总结", detail: "用一句话记下今天最重要的收获和待改进项。" }
+        ],
+        milestone: override.milestone || `完成 ${lesson.title} 的关键动作，并知道接下来该往哪继续练。`,
+        challenge: override.challenge || `${module.highlights[0]} / ${module.highlights[1]}`,
+        coach: override.coach || defaults.coach
+      };
+    }
+
+    function renderCourseTree() {
+      const current = buildLessonDetail(selectedLessonId);
+      const courseTree = document.getElementById("courseTree");
+      courseTree.innerHTML = modules.map((module) => {
+        const isCurrent = current && current.moduleId === module.id;
+        const isOpen = openChapters.has(module.id);
+
+        return `
+          <section class="chapter ${isCurrent ? "is-current" : ""} ${isOpen ? "is-open" : ""}" data-chapter="${module.id}">
+            <button class="chapter-toggle" type="button" data-toggle-chapter="${module.id}" aria-expanded="${isOpen}">
+              <div class="chapter-main">
+                <div class="chapter-index">${module.id}</div>
+                <div class="chapter-copy">
+                  <strong>${module.title}</strong>
+                  <span>${module.description}</span>
+                </div>
+              </div>
+              <div class="chapter-side">
+                <div class="mini-bar"><span style="width:${module.progress}%;"></span></div>
+                <div class="mini-text">${module.progress}% 进度</div>
+                <span class="caret" aria-hidden="true"></span>
+              </div>
+            </button>
+            <div class="lesson-list">
+              ${module.lessons.map((lesson) => {
+                const isActive = lesson.id === selectedLessonId;
+                const kindLabel = lesson.kind === "core" ? "核心课" : "方法课";
+                return `
+                  <button class="lesson-button ${isActive ? "is-active" : ""}" type="button" data-lesson-id="${lesson.id}">
+                    <span class="status-icon ${lesson.kind === "core" ? "status-core" : "status-method"}" aria-hidden="true"></span>
+                    <span class="lesson-copy">
+                      <span class="lesson-id">${lesson.id}</span>
+                      <span class="lesson-title">${lesson.title}</span>
+                    </span>
+                    <span class="lesson-kind">${kindLabel}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function renderHero(detail) {
+      const hero = document.getElementById("heroPanel");
+      hero.innerHTML = `
+        <div class="hero-copy">
+          <div class="eyebrow">第 ${detail.moduleId} 章 · ${detail.moduleTitle}</div>
+          <h1>${detail.id} ${detail.title}</h1>
+          <p>${detail.summary}</p>
+          <div class="hero-meta">
+            <span class="meta-pill is-accent">${detail.tag}</span>
+            <span class="meta-pill">${detail.duration}</span>
+            <span class="meta-pill">${detail.level}</span>
+            <span class="meta-pill">${detail.bpm}</span>
+          </div>
+          <div class="hero-actions">
+            <button class="primary-btn" type="button">开始本节学习</button>
+            <button class="secondary-btn" type="button" data-jump="#tempoPanel">打开节拍器</button>
+            <button class="secondary-btn" type="button" data-jump="#courseTree">查看课程树</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="practice-board">
+            <div class="board-head">
+              <div>
+                <strong>本节练习回路</strong>
+                <span>把课程内容变成短时、可执行的动作闭环</span>
+              </div>
+              <div class="board-bpm">${detail.bpm}</div>
+            </div>
+            <div class="routine-grid">
+              ${detail.steps.map((step) => `
+                <article class="routine-card">
+                  <span class="routine-time">${step.time}</span>
+                  <strong>${step.title}</strong>
+                  <p>${step.detail}</p>
+                </article>
+              `).join("")}
+            </div>
+            <div class="string-bed" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+          <div class="board-foot">
+            <div>
+              <strong>本节关键挑战</strong>
+              <span>${detail.challenge}</span>
+            </div>
+            <span class="chip">持续练习优先级</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGoals(detail) {
+      document.getElementById("goalTags").innerHTML = `
+        <span>${detail.moduleTitle}</span>
+        <span>${detail.tag}</span>
+      `;
+
+      document.getElementById("goalList").innerHTML = detail.goals.map((goal, index) => `
+        <li class="goal-item">
+          <span class="goal-index">${index + 1}</span>
+          <p>${goal}</p>
+        </li>
+      `).join("");
+
+      document.getElementById("milestoneCard").innerHTML = `
+        <span>Milestone</span>
+        <strong>${detail.milestone}</strong>
+      `;
+    }
+
+    function renderPracticeSteps(detail) {
+      document.getElementById("practiceSteps").innerHTML = detail.steps.map((step) => `
+        <article class="routine-card">
+          <span class="routine-time">${step.time}</span>
+          <strong>${step.title}</strong>
+          <p>${step.detail}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderModules(detail) {
+      const moduleGrid = document.getElementById("moduleGrid");
+      moduleGrid.innerHTML = modules.map((module) => {
+        const isActive = module.id === detail.moduleId;
+        return `
+          <button
+            class="module-card ${isActive ? "is-active" : ""}"
+            type="button"
+            data-module-id="${module.id}"
+            style="--card-accent:${module.accent};--card-glow:${module.glow};"
+          >
+            <div class="module-top">
+              <div>
+                <span>第 ${module.id} 章</span>
+                <strong>${module.title}</strong>
+              </div>
+              <span>${module.progress}%</span>
+            </div>
+            <p>${module.description}</p>
+            <div class="module-line"><span style="width:${module.progress}%;"></span></div>
+            <div class="card-tags" style="margin-top:14px;">
+              ${module.highlights.map((item) => `<span>${item}</span>`).join("")}
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderSongs() {
+      const songList = document.getElementById("songList");
+      songList.innerHTML = songs.map((song) => `
+        <article class="song-card">
+          <div class="song-card-head">
+            <div>
+              <strong>${song.title}</strong>
+              <p>${song.description}</p>
+            </div>
+          </div>
+          <div class="song-meta">
+            <span>${song.mood}</span>
+            <span>${song.progression}</span>
+          </div>
+          <button type="button" data-song-lesson="${song.lessonId}">查看练习路线</button>
+        </article>
+      `).join("");
+    }
+
+    function renderSide(detail) {
+      document.getElementById("todayList").innerHTML = detail.steps.slice(0, 3).map((step, index) => `
+        <div class="today-item">
+          <span class="today-step">${index + 1}</span>
+          <div>
+            <strong>${step.title}</strong>
+            <span>${step.detail}</span>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("tempoPanel").innerHTML = `
+        <div class="tempo-top">
+          <div>
+            <strong>${detail.bpm.replace(" BPM", "")}</strong>
+            <span>${detail.bpm.includes("BPM") ? "建议节拍" : "本节模式"}</span>
+          </div>
+          <span>4 / 4</span>
+        </div>
+        <div class="tempo-track" aria-hidden="true">
+          <span class="is-accent"></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      `;
+
+      document.getElementById("coachNote").innerHTML = `<p>${detail.coach}</p>`;
+    }
+
+    function renderAll() {
+      const detail = buildLessonDetail(selectedLessonId);
+      if (!detail) {
+        return;
+      }
+
+      renderCourseTree();
+      renderHero(detail);
+      renderGoals(detail);
+      renderPracticeSteps(detail);
+      renderModules(detail);
+      renderSongs();
+      renderSide(detail);
+    }
+
+    document.addEventListener("click", (event) => {
+      const lessonButton = event.target.closest("[data-lesson-id]");
+      if (lessonButton) {
+        selectedLessonId = lessonButton.getAttribute("data-lesson-id");
+        renderAll();
+        return;
+      }
+
+      const chapterToggle = event.target.closest("[data-toggle-chapter]");
+      if (chapterToggle) {
+        const chapterId = chapterToggle.getAttribute("data-toggle-chapter");
+        if (openChapters.has(chapterId)) {
+          openChapters.delete(chapterId);
+        } else {
+          openChapters.add(chapterId);
+        }
+        renderCourseTree();
+        return;
+      }
+
+      const moduleButton = event.target.closest("[data-module-id]");
+      if (moduleButton) {
+        const moduleId = moduleButton.getAttribute("data-module-id");
+        const targetModule = modules.find((item) => item.id === moduleId);
+        if (targetModule) {
+          openChapters.add(moduleId);
+          selectedLessonId = targetModule.lessons[0].id;
+          renderAll();
+        }
+        return;
+      }
+
+      const songButton = event.target.closest("[data-song-lesson]");
+      if (songButton) {
+        selectedLessonId = songButton.getAttribute("data-song-lesson");
+        openChapters.add(selectedLessonId.split(".")[0]);
+        renderAll();
+        return;
+      }
+
+      const jumpButton = event.target.closest("[data-jump]");
+      if (jumpButton) {
+        const target = document.querySelector(jumpButton.getAttribute("data-jump"));
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
