@@ -3,20 +3,34 @@
     <a class="skip-link" href="#mainContent">跳到主内容</a>
 
     <div class="app-shell">
-      <AppHeader
-        :course="course"
-        :lesson-count="lessonCount"
-        :current-lesson="currentLesson"
-      />
+      <section v-if="isInitialLoading" class="panel loading-screen" aria-live="polite">
+        <div class="loading-screen__spinner" aria-hidden="true"></div>
+        <p class="eyebrow">正在加载</p>
+        <h1>课程内容同步中</h1>
+        <p>正在读取章节目录和首节课程详情，请稍等。</p>
+        <div class="loading-skeleton">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </section>
 
-      <HeroBanner
-        :course="course"
-        :chapters="chapters"
-        :current-chapter-id="currentChapter ? currentChapter.id : ''"
-        @select-lesson="selectLesson"
-      />
+      <template v-else>
+        <AppHeader
+          :course="course"
+          :lesson-count="lessonCount"
+          :current-lesson="currentLesson"
+        />
 
-      <div v-if="hasCourseData" class="workspace">
+        <HeroBanner
+          :course="course"
+          :chapters="chapters"
+          :current-chapter-id="currentChapter ? currentChapter.id : ''"
+          @select-lesson="selectLesson"
+        />
+      </template>
+
+      <div v-if="!isInitialLoading && hasCourseData" class="workspace">
         <CourseSidebar
           :chapters="filteredChapters"
           :current-chapter-id="currentChapter.id"
@@ -47,7 +61,7 @@
         />
       </div>
 
-      <section v-else class="panel status-panel" :class="{ 'status-panel--error': !!loadError }">
+      <section v-else-if="!isInitialLoading" class="panel status-panel" :class="{ 'status-panel--error': !!loadError }">
         <p class="eyebrow">{{ loadError ? "接口异常" : "正在加载" }}</p>
         <h2>{{ loadError ? "课程数据暂时不可用" : "正在读取课程接口" }}</h2>
         <p>
@@ -128,7 +142,8 @@ export default {
       isLessonLoading: false,
       loadError: "",
       lessonError: "",
-      lessonRequestToken: 0
+      lessonRequestToken: 0,
+      hasBootstrapped: false
     };
   },
   created() {
@@ -153,6 +168,9 @@ export default {
     },
     hasCourseData() {
       return Boolean(this.currentChapter && this.currentLessonSummary);
+    },
+    isInitialLoading() {
+      return !this.loadError && !this.hasBootstrapped;
     },
     filteredChapters() {
       if (!this.searchQuery.trim()) {
@@ -250,6 +268,7 @@ export default {
     async bootstrapCourse() {
       this.isCourseLoading = true;
       this.loadError = "";
+      this.hasBootstrapped = false;
       try {
         const payload = await fetchCourseHome();
         const chapters = Array.isArray(payload.chapters) ? payload.chapters : [];
@@ -265,6 +284,7 @@ export default {
         if (nextLessonId) {
           await this.selectLesson(nextLessonId, { scroll: false, forceFetch: true });
         }
+        this.hasBootstrapped = true;
       } catch (error) {
         this.loadError = error.message || "课程接口请求失败";
       } finally {

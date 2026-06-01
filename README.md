@@ -18,7 +18,7 @@
 
 - Vue 2.7 
 - Vue Router 3 
-- Vue CLI 5 
+- Vite 5
 
 ### 后端
 
@@ -56,6 +56,8 @@ Guitar/
 │   │   ├── data/           # 本地课程数据
 │   │   ├── services/       # API 请求封装
 │   │   └── views/          # 页面视图
+│   ├── index.html          # Vite 页面入口
+│   ├── vite.config.mjs     # Vite 配置
 │   ├── .env.example        # 前端环境变量示例
 │   └── package.json
 └── design/                 # 静态设计稿或页面原型
@@ -64,7 +66,7 @@ Guitar/
 ## 环境要求
 
 - Python 3.10+
-- Node.js 16+ 或 18+
+- Node.js 20+
 - MySQL 8.x
 
 后端测试可以直接使用 SQLite，不需要提前准备 MySQL。
@@ -164,7 +166,7 @@ cp .env.example .env
 编辑 `web/.env`：
 
 ```env
-VUE_APP_API_BASE_URL=http://127.0.0.1:8003/api/v1
+VITE_API_BASE_URL=http://127.0.0.1:8003/api/v1
 ```
 
 这里的地址需要和后端启动地址保持一致。
@@ -172,16 +174,16 @@ VUE_APP_API_BASE_URL=http://127.0.0.1:8003/api/v1
 启动前端：
 
 ```bash
-npm run serve
+npm run dev
 ```
 
-Vue CLI 会在终端输出访问地址，通常是：
+Vite 会在终端输出访问地址，当前默认是：
 
 ```text
-http://localhost:8080
+http://127.0.0.1:8082
 ```
 
-如果 8080 被占用，可能会自动切换到其他端口。端口变更后，需要确保后端 `APP_CORS_ORIGINS` 包含实际前端地址。
+如果端口被占用，Vite 可能会自动切换到其他端口。端口变更后，需要确保后端 `APP_CORS_ORIGINS` 包含实际前端地址。
 
 ## 常用接口
 
@@ -225,4 +227,4 @@ npm run build
 - 前端页面没有数据：确认后端已启动，并访问 `http://127.0.0.1:8003/api/v1/health`。
 - 浏览器提示 CORS：确认 `api/.env` 里的 `APP_CORS_ORIGINS` 包含当前前端地址。
 - 后端数据库连接失败：检查 MySQL 是否启动、数据库是否创建、`DATABASE_URL` 用户名密码和端口是否正确。
-- 前端请求地址错误：检查 `web/.env` 中的 `VUE_APP_API_BASE_URL`。
+- 前端请求地址错误：检查 `web/.env` 中的 `VITE_API_BASE_URL`。

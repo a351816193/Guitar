@@ -3,8 +3,8 @@
 :root {
   --bg: #0a0d13;
   --bg-elevated: rgba(12, 16, 24, 0.92);
-  --panel: rgba(16, 20, 30, 0.9);
-  --panel-soft: rgba(21, 26, 38, 0.92);
+  --panel: rgba(16, 20, 30, 0.98);
+  --panel-soft: rgba(21, 26, 38, 0.98);
   --chapter-accent: #2dd4bf;
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.18);
@@ -16,7 +16,7 @@
   --blue: #38bdf8;
   --orange: #fb923c;
   --violet: #a78bfa;
-  --shadow: 0 24px 56px rgba(0, 0, 0, 0.32);
+  --shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
   --radius-xl: 28px;
   --radius-lg: 22px;
   --radius-md: 18px;
@@ -29,7 +29,7 @@
 
 html {
   color-scheme: dark;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
@@ -45,6 +45,7 @@ body {
 
 body::before {
   content: "";
+  display: none;
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -106,7 +107,6 @@ a:focus-visible {
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
   background: var(--panel);
-  backdrop-filter: blur(18px);
   box-shadow: var(--shadow);
 }
 
@@ -1001,6 +1001,82 @@ a:focus-visible {
   gap: 14px;
   margin-top: 24px;
   padding: 28px;
+}
+
+.loading-screen {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  min-height: 420px;
+  margin-top: 24px;
+  padding: 56px 28px;
+  text-align: center;
+  background:
+    radial-gradient(circle at top, rgba(45, 212, 191, 0.14), transparent 34%),
+    var(--panel);
+}
+
+.loading-screen h1 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.15;
+}
+
+.loading-screen p {
+  margin: 0;
+  max-width: 520px;
+  color: var(--text-soft);
+  line-height: 1.8;
+}
+
+.loading-screen__spinner {
+  width: 46px;
+  height: 46px;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: loading-spin 900ms linear infinite;
+}
+
+.loading-skeleton {
+  display: grid;
+  gap: 10px;
+  width: min(420px, 100%);
+  margin-top: 10px;
+}
+
+.loading-skeleton span {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(45, 212, 191, 0.2), rgba(255, 255, 255, 0.08));
+  background-size: 220% 100%;
+  animation: loading-shimmer 1.4s ease-in-out infinite;
+}
+
+.loading-skeleton span:nth-child(2) {
+  width: 82%;
+  justify-self: center;
+}
+
+.loading-skeleton span:nth-child(3) {
+  width: 64%;
+  justify-self: center;
+}
+
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loading-shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+
+  100% {
+    background-position: -120% 0;
+  }
 }
 
 .status-panel h2 {
