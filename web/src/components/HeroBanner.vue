@@ -10,6 +10,21 @@
           <span>{{ item.label }}</span>
         </article>
       </div>
+      <div class="hero-banner__brief">
+        <div>
+          <span>当前路径</span>
+          <strong>{{ currentChapterTitle }}</strong>
+          <p>{{ currentChapterOutcome }}</p>
+        </div>
+        <button
+          class="hero-banner__brief-action"
+          type="button"
+          :disabled="!currentChapterFirstLessonId"
+          @click="$emit('select-lesson', currentChapterFirstLessonId)"
+        >
+          继续练习
+        </button>
+      </div>
     </div>
 
     <div class="hero-banner__stage">
@@ -46,6 +61,25 @@ export default {
     currentChapterId: {
       type: String,
       required: true
+    }
+  },
+  computed: {
+    // 获取首屏当前选中的章节信息。
+    currentChapter() {
+      return this.chapters.find((chapter) => chapter.id === this.currentChapterId) || this.chapters[0] || {};
+    },
+    // 展示当前章节标题。
+    currentChapterTitle() {
+      return this.currentChapter.title || "等待课程加载";
+    },
+    // 展示当前章节的练习目标。
+    currentChapterOutcome() {
+      return this.currentChapter.outcome || "从章节地图进入当前练习。";
+    },
+    // 获取当前章节第一个课时的编号。
+    currentChapterFirstLessonId() {
+      const lessons = Array.isArray(this.currentChapter.lessons) ? this.currentChapter.lessons : [];
+      return lessons[0] ? lessons[0].id : "";
     }
   },
   methods: {

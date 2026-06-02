@@ -590,6 +590,7 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
+      min-height: 100%;
     }
 
     .hero-copy h1 {
@@ -640,6 +641,90 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
+    }
+
+    .hero-plan {
+      display: grid;
+      gap: 14px;
+      margin-top: auto;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(34, 197, 94, 0.1), transparent 40%),
+        rgba(255, 255, 255, 0.025);
+    }
+
+    .hero-plan__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-plan__head strong {
+      display: block;
+      font-size: 17px;
+      line-height: 1.4;
+    }
+
+    .hero-plan__head span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hero-plan__badge {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.24);
+      background: rgba(34, 197, 94, 0.12);
+      color: #cbf7da;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .hero-plan__steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .hero-plan__step {
+      min-height: 108px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .hero-plan__step span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-soft);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hero-plan__step strong {
+      display: block;
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .hero-plan__step small {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
     }
 
     .primary-btn,
@@ -1382,7 +1467,8 @@
 
       .course-stats,
       .side-stack,
-      .routine-grid {
+      .routine-grid,
+      .hero-plan__steps {
         grid-template-columns: 1fr;
       }
 
@@ -2013,6 +2099,24 @@
             <button class="primary-btn" type="button">开始本节学习</button>
             <button class="secondary-btn" type="button" data-jump="#tempoPanel">打开节拍器</button>
             <button class="secondary-btn" type="button" data-jump="#courseTree">查看课程树</button>
+          </div>
+          <div class="hero-plan">
+            <div class="hero-plan__head">
+              <div>
+                <strong>今日练习闭环</strong>
+                <span>把左侧首屏直接变成可执行的练习计划</span>
+              </div>
+              <span class="hero-plan__badge">${detail.duration}</span>
+            </div>
+            <div class="hero-plan__steps">
+              ${detail.steps.map((step) => `
+                <article class="hero-plan__step">
+                  <span>${step.time}</span>
+                  <strong>${step.title}</strong>
+                  <small>${step.detail}</small>
+                </article>
+              `).join("")}
+            </div>
           </div>
         </div>
         <div class="hero-visual">

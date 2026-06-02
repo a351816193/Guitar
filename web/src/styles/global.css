@@ -268,6 +268,12 @@ a:focus-visible {
     linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
 }
 
+.hero-banner__copy {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
 .hero-banner__copy h1 {
   margin: 0;
   max-width: 14ch;
@@ -308,6 +314,57 @@ a:focus-visible {
   margin-top: 6px;
   color: var(--muted);
   font-size: 13px;
+}
+
+.hero-banner__brief {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: auto;
+  padding: 18px;
+  border: 1px solid rgba(45, 212, 191, 0.16);
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(45, 212, 191, 0.11), rgba(255, 255, 255, 0.025)),
+    rgba(255, 255, 255, 0.025);
+}
+
+.hero-banner__brief span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hero-banner__brief strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.hero-banner__brief p {
+  max-width: 54ch;
+  margin: 8px 0 0;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.hero-banner__brief-action {
+  flex: 0 0 auto;
+  padding: 11px 16px;
+  border: 1px solid rgba(45, 212, 191, 0.32);
+  border-radius: 999px;
+  background: rgba(45, 212, 191, 0.14);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hero-banner__brief-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .hero-banner__stage {
@@ -1191,9 +1248,12 @@ a:focus-visible {
   .content-grid,
   .concept-grid,
   .lesson-atlas,
-  .hero-banner__stats,
   .right-rail {
     grid-template-columns: 1fr;
+  }
+
+  .hero-banner__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1220,6 +1280,15 @@ a:focus-visible {
   .hero-banner__copy h1 {
     max-width: none;
     font-size: 34px;
+  }
+
+  .hero-banner__stats,
+  .hero-banner__brief {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-banner__brief {
+    display: grid;
   }
 
   .sidebar,
